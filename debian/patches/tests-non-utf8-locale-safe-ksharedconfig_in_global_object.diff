@@ -1,0 +1,37 @@
+Author: pengfeixx <63588879+pengfeixx@users.noreply.github.com>
+Description: Make ksharedconfig_in_global_object locale-independent
+ The ksharedconfig_in_global_object test is not a QTest binary: it enables
+ QT_FATAL_WARNINGS itself via qputenv() before constructing QCoreApplication.
+ Since Qt 6.7, QCoreApplication initialization emits a qWarning whenever the
+ ambient locale is not UTF-8 (e.g. LANG=C in OBS build sandboxes), and with
+ QT_FATAL_WARNINGS=1 already set that advisory becomes fatal: the test binary
+ aborts during application setup, before any KConfig code runs, and CTest
+ reports "Subprocess aborted" (seen again in the deepin:CI:TestingIntegration
+ builds against Qt 6.12).
+ .
+ Move the qputenv() call after the QCoreApplication construction.
+ QT_FATAL_WARNINGS is evaluated when each individual message is emitted, so
+ warnings coming from the KConfig code under test remain fatal; only the
+ locale advisory emitted during application initialization is no longer
+ fatal, making the test independent of the locale of the build environment.
+Forwarded: no
+Last-Update: 2026-12-24
+
+--- a/autotests/ksharedconfig_in_global_object.cpp
++++ b/autotests/ksharedconfig_in_global_object.cpp
+@@ -37,8 +37,14 @@
+ 
+ int main(int argc, char **argv)
+ {
+-    qputenv("QT_FATAL_WARNINGS", "1");
+     QCoreApplication app(argc, argv);
++    // QT_FATAL_WARNINGS is evaluated when each warning is emitted, so it is
++    // enabled only after QCoreApplication initialization: since Qt 6.7 that
++    // initialization emits a qWarning whenever the ambient locale is not
++    // UTF-8 (e.g. LANG=C in build sandboxes), which would otherwise abort
++    // this test binary before it even starts. Warnings emitted by the
++    // KConfig code under test remain fatal.
++    qputenv("QT_FATAL_WARNINGS", "1");
+ 
+     KSharedConfig::Ptr config = KSharedConfig::openConfig();
+ 

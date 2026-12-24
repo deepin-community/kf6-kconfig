@@ -1,3 +1,13 @@
+kf6-kconfig (6.6.0-2deepin3) unstable; urgency=medium
+
+  * Make the ksharedconfig_in_global_object test independent of the
+    ambient locale: enable QT_FATAL_WARNINGS only after QCoreApplication
+    initialization, so the Qt >= 6.7 non-UTF-8 locale advisory warning
+    (emitted during application setup in build sandboxes with LANG=C)
+    no longer aborts the test binary.
+
+ -- pengfeixx <63588879+pengfeixx@users.noreply.github.com>  Wed, 24 Dec 2026 09:35:00 +0800
+
 kf6-kconfig (6.6.0-2deepin2) unstable; urgency=medium
 
   * Rebuild with LTO enabled (dpkg vendor feature optimize/lto).

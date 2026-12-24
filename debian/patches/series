@@ -1,3 +1,4 @@
 Allow-packagers-set-kconfig_compiler-install-dir.patch
 tests-skip-flaky-KConfigTest-testLocalDeletion.diff
 tests-skip-flaky-KConfigTest-testKdeglobalsVsDefault.diff
+tests-non-utf8-locale-safe-ksharedconfig_in_global_object.diff
